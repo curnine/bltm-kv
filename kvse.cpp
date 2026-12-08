@@ -47,20 +47,25 @@ bool KVstore::Del(const std::string& key)
 	if (cur == nullptr) { std::cout << "key not found\n"; return false; }
 	if (cur->ing == TOP) {
 		cur->ing = DELed_TOP;
+		count--;
+		change_sum++;
 	}
 	else if (cur->ing == MIDDLE) {
 		cur->ing = DELed_MIDDLE;
+		count--;
+		change_sum++;
 	}
 	else if (cur->ing == DOWN)
 	{
 		cur->ing = DELed_DOWN;
+		count--;
+		change_sum++;
 	}
 	else
 	{
 		std::cout << "key has been deleted\n";
 	}
-	count--;
-	change_sum++;
+	
 	return true;
 }
 	
@@ -311,8 +316,27 @@ void KVstore::file_reader(const std::string& filename)
 	return;
 }
 
+void KVstore::WAL_read(std::string filename)
+{
+	std::ifstream infile(filename);
+	if (!infile.is_open())
+	{
+		std::cerr << "Failed to open file: " << filename << std::endl;
+		return;
+	}
+	std::string line;
+	while (std::getline(infile, line))
+	{
+		line.compare(0, 3, "put") == 0 ? Put(line.substr(4, line.find('=') - 4), line.substr(line.find('=') + 1)) : Del(line.substr(4));
+	}
+	infile.close();
+	std::ofstream ofs(filename);  // ´ò¿ª¼´Çå¿Õ
+	ofs.close();
+	return;
+}
 
-void KVstore::file_writer(const std::string& filename)
+
+/*void KVstore::file_writer(const std::string& filename)
 {
 	std::ofstream outfile(filename);
 	if (!outfile.is_open())
@@ -330,20 +354,21 @@ void KVstore::file_writer(const std::string& filename)
 		}
 		cur = cur->next_one;
 	}
+	WAL_read("WAL.log.txt");
 	outfile.close();
-}
+}*/
 
 
 void KVstore::reset_list(std::string new_filename)
 {
-	LIST_kv* cur = head;
-	cur->next_one;
+	LIST_kv* cur = head->next_one;
 	std::ofstream outfile(new_filename);
 	if (!outfile.is_open())
 	{
 		std::cerr << "Failed to open file: " << new_filename << std::endl;
 		return;
 	}
+	outfile << count << std::endl;
 	while(cur != nullptr)
 	{
 		LIST_kv* temp = cur;
@@ -353,10 +378,11 @@ void KVstore::reset_list(std::string new_filename)
 			outfile << temp->key << "=" << temp->value << std::endl;
 		}
 		delete temp;
-		count--;
 	}
 	outfile.close();
+	head->next_one = nullptr;
 	change_sum = 0;
+	count = 0;
 	group_size = 0;
 	return;
 }
@@ -456,3 +482,8 @@ void KVstore::reset_list(std::string new_filename)
 						continue;
 					}
 			*/
+
+bool KVstore::need_rebuild() const
+{
+    return change_sum > static_cast<int>(group_size) * static_cast<int>(group_size) * 3;
+}

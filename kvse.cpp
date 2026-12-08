@@ -71,19 +71,19 @@ bool KVstore::Del(const std::string& key)
 	
 int KVstore::jump(std::string key, LIST_kv **cur)
 {
-	LIST_kv *p = head;          // ´ÓÁ´±íÍ·¿ªÊ¼×ß
+	LIST_kv *p = head;          // ä»é“¾è¡¨å¤´å¼€å§‹èµ°
 	LIST_kv *next1;
 	while(p!=nullptr)
 	{
 		if(p->key==key)
 		{
 			*cur = p;
-			return 1;               // ÒÑ¿ª»§
+			return 1;               // å·²å¼€æˆ·
 		}
 		if (p->ing == TOP||p->ing == DELed_TOP||p->ing==MIDDLE||p->ing==DELed_MIDDLE)
 		{
 			next1 = p->next_list;
-			if (next1 == NULL) next1 = p->next_one;   // Ë÷Òı²ãÎª¿ÕÊ±ÍË»¯³ÉË³ĞòÁ´
+			if (next1 == NULL) next1 = p->next_one;   // ç´¢å¼•å±‚ä¸ºç©ºæ—¶é€€åŒ–æˆé¡ºåºé“¾
 			if (next1 == NULL) { *cur = p; return 0; }
 			if (key> next1->key)
 			{
@@ -142,7 +142,7 @@ int KVstore::jump(std::string key, LIST_kv **cur)
 			return 0;
 		}
 	}
-	*cur = p;        // p ÒÑ¾­ÊÇ nullptr
+	*cur = p;        // p å·²ç»æ˜¯ nullptr
 	return 0;
 }	
 	
@@ -251,7 +251,7 @@ void KVstore::file_reader(const std::string& filename)
 					new_node->next_one = nullptr;
 					new_node->next_list = nullptr;
 					new_node->grouper = list[0];
-					if (list[0]) list[0]->next_list = new_node;   // µÚÒ»¸ö TOP Ã»ÓĞÇ°Çı
+					if (list[0]) list[0]->next_list = new_node;   // ç¬¬ä¸€ä¸ª TOP æ²¡æœ‰å‰é©±
 					list[0] = new_node;
 					cur->next_one = new_node;
 					cur = cur->next_one;
@@ -342,7 +342,7 @@ void KVstore::WAL_read(std::string filename)
 			Del(line.substr(4));
 	}
 	infile.close();
-	std::ofstream ofs(filename);  // ´ò¿ª¼´Çå¿Õ
+	std::ofstream ofs(filename);  // æ‰“å¼€å³æ¸…ç©º
 	ofs.close();
 	return;
 }

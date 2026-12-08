@@ -30,7 +30,7 @@ class KVstore{
 			bool Del(const std::string &key);
 			void print() const;
 			void file_reader(const std::string& filename);
-			void file_writer(const std::string& filename);
+			bool file_writer(const std::string& filename);
 			KVstore();
 			~KVstore();
 			void reset_list(std::string new_filename);

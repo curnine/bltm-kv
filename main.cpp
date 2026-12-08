@@ -1,7 +1,8 @@
-#include "kvstore.h"
+﻿#include "kvstore.h"
 #include <sys/mman.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <filesystem>
 
 int main()
 {
@@ -23,10 +24,10 @@ int main()
 			*n = 1;
 			pid = fork();
 			if (pid == 0) {
-				kvs.reset_list("newdata.txt");
-				rename("data.txt", "newdata1.txt");
-				rename("newdata.txt", "data.txt");
-				rename("newdata1.txt", "newdata.txt");
+				kvs.reset_list("temp.txt");
+				rename("data.txt", "temp1.txt");
+				rename("temp.txt", "data.txt");
+				rename("temp1.txt", "temp.txt");
 				__atomic_store_n(n, 2, __ATOMIC_RELEASE);
 				_exit(0);
 			}
@@ -85,13 +86,18 @@ int main()
 		}
 		else if (command == "reset")
 		{
-			kvs.reset_list("data.txt");
+			kvs.reset_list("temp.txt");
 			std::cout << "Reset operation completed\n";
 		}
 		else if (command == "exit")
 		{
 			if (pid > 0) { waitpid(pid, NULL, 0); pid = -1; }
-			
+			remove("temp.txt");
+			link("data.txt", "temp.txt");
+			if(kvs.file_writer("data.txt.temp"))
+			{
+				rename("data.txt.temp", "data.txt");
+			}
 			outfile2.close();
 			outfile.close();
 			std::ofstream ofs("WAL.log.txt", std::ios::trunc);

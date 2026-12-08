@@ -338,13 +338,13 @@ void KVstore::WAL_read(std::string filename)
 }
 
 
-void KVstore::file_writer(const std::string& filename)
+bool KVstore::file_writer(const std::string& filename)
 {
 	std::ofstream outfile(filename);
 	if (!outfile.is_open())
 	{
 		std::cerr << "Failed to open file: " << filename << std::endl;
-		return;
+		return false;
 	}
 	outfile << count << std::endl;
 	LIST_kv* cur = head->next_one;
@@ -357,6 +357,7 @@ void KVstore::file_writer(const std::string& filename)
 		cur = cur->next_one;
 	}
 	outfile.close();
+	return static_cast<bool>(outfile);
 }
 
 

@@ -1,0 +1,45 @@
+# ---- 编译产物 ----
+kvbin
+kvtest
+kvtest_g
+get_bench
+load_test
+load_test_g
+bench
+roundtrip
+kv_cli
+demo/kv_demo
+
+# ---- 运行时数据与日志 ----
+data.txt
+temp.txt
+temp1.txt
+data.txt.temp
+newdata.txt
+newdata1.txt
+newdata
+WAL.log
+WAL.log.txt
+WAL.log1.txt
+*.log
+
+# ---- 测试输入输出 ----
+bench_100k.txt
+test_data.txt
+kv_data.txt
+cli_out.txt
+cmds.txt
+
+# ---- 手工备份与临时实验脚本 ----
+*.bak
+*.bak[0-9]
+tem.cpp
+test_main.cpp
+_demo*.sh
+_r*.sh
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
+*.swp
+*~

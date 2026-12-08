@@ -1,4 +1,4 @@
-ï»¿#include "kvstore.h"
+#include "kvstore.h"
 
  
 
@@ -47,16 +47,13 @@ bool KVstore::Del(const std::string& key)
 	if (cur == nullptr) { std::cout << "key not found\n"; return false; }
 	if (cur->ing == TOP) {
 		cur->ing = DELed_TOP;
-		if (cur->grouper) cur->grouper->group_size--;
 	}
 	else if (cur->ing == MIDDLE) {
 		cur->ing = DELed_MIDDLE;
-		if (cur->grouper) cur->grouper->group_size--;
 	}
 	else if (cur->ing == DOWN)
 	{
 		cur->ing = DELed_DOWN;
-		if (cur->grouper) cur->grouper->group_size--;
 	}
 	else
 	{
@@ -69,19 +66,19 @@ bool KVstore::Del(const std::string& key)
 	
 int KVstore::jump(std::string key, LIST_kv **cur)
 {
-	LIST_kv *p = head;          // ä»Žé“¾è¡¨å¤´å¼€å§‹èµ°
+	LIST_kv *p = head;          // ´ÓÁ´±íÍ·¿ªÊ¼×ß
 	LIST_kv *next1;
 	while(p!=nullptr)
 	{
 		if(p->key==key)
 		{
 			*cur = p;
-			return 1;               // å·²å¼€æˆ·
+			return 1;               // ÒÑ¿ª»§
 		}
 		if (p->ing == TOP||p->ing == DELed_TOP||p->ing==MIDDLE||p->ing==DELed_MIDDLE)
 		{
 			next1 = p->next_list;
-			if (next1 == NULL) next1 = p->next_one;   // ç´¢å¼•å±‚ä¸ºç©ºæ—¶é€€åŒ–æˆé¡ºåºé“¾
+			if (next1 == NULL) next1 = p->next_one;   // Ë÷Òý²ãÎª¿ÕÊ±ÍË»¯³ÉË³ÐòÁ´
 			if (next1 == NULL) { *cur = p; return 0; }
 			if (key> next1->key)
 			{
@@ -140,7 +137,7 @@ int KVstore::jump(std::string key, LIST_kv **cur)
 			return 0;
 		}
 	}
-	*cur = p;        // p å·²ç»æ˜¯ nullptr
+	*cur = p;        // p ÒÑ¾­ÊÇ nullptr
 	return 0;
 }	
 	
@@ -175,6 +172,7 @@ void KVstore::print() const
 		}
 		cur = cur->next_one;
 	}
+	return;
 }
 
 KVstore::KVstore()
@@ -241,7 +239,7 @@ void KVstore::file_reader(const std::string& filename)
 					new_node->next_one = nullptr;
 					new_node->next_list = nullptr;
 					new_node->grouper = list[0];
-					if (list[0]) list[0]->next_list = new_node;   // ç¬¬ä¸€ä¸ª TOP æ²¡æœ‰å‰é©±
+					if (list[0]) list[0]->next_list = new_node;   // µÚÒ»¸ö TOP Ã»ÓÐÇ°Çý
 					list[0] = new_node;
 					cur->next_one = new_node;
 					cur = cur->next_one;
@@ -264,7 +262,6 @@ void KVstore::file_reader(const std::string& filename)
 					new_node->grouper = list[0];
 					if(i!=1) 
 						list[i-1]->next_list = new_node;
-					list[0]->group_size++;
 					list[i] = new_node;
 					cur->next_one = new_node;
 					cur = cur->next_one;
@@ -284,8 +281,6 @@ void KVstore::file_reader(const std::string& filename)
 					new_node->next_one = nullptr;
 					new_node->next_list = nullptr;
 					new_node->grouper = list[i];
-					list[0]->group_size++;
-					list[i]->group_size++;
 					cur->next_one = new_node;
 					cur = cur->next_one;
 				}
@@ -338,6 +333,33 @@ void KVstore::file_writer(const std::string& filename)
 	outfile.close();
 }
 
+
+void KVstore::reset_list(std::string new_filename)
+{
+	LIST_kv* cur = head;
+	cur->next_one;
+	std::ofstream outfile(new_filename);
+	if (!outfile.is_open())
+	{
+		std::cerr << "Failed to open file: " << new_filename << std::endl;
+		return;
+	}
+	while(cur != nullptr)
+	{
+		LIST_kv* temp = cur;
+		cur = cur->next_one;
+		if (temp->ing != DELed_TOP && temp->ing != DELed_MIDDLE && temp->ing != DELed_DOWN)
+		{
+			outfile << temp->key << "=" << temp->value << std::endl;
+		}
+		delete temp;
+		count--;
+	}
+	outfile.close();
+	change_sum = 0;
+	group_size = 0;
+	return;
+}
 
 
 

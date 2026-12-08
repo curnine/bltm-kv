@@ -35,6 +35,7 @@ class KVstore{
 			~KVstore();
 			void reset_list(std::string new_filename);
 			bool need_rebuild() const;
+			void clear_change();
 			void WAL_read(std::string filename);
 	private:
 			LIST_kv* search(LIST_kv* cur, std::string key, enum WAY way);

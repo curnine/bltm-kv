@@ -219,12 +219,14 @@ void KVstore::file_reader(const std::string& filename)
 	std::vector<std::string> valuess;
 	*/
 	sum = std::stoull(line);
+	count = 0;
+	change_sum = 0;
 	LIST_kv* cur = head;
 	if (sum > 125)
 	{
 		int i = 0;
 		group_size = static_cast<uint16_t>(std::pow(sum, 1.0 / 3.0));
-		std::vector<LIST_kv*> list(group_size, nullptr);
+		std::vector<LIST_kv*> list(static_cast<size_t>(group_size) + 1, nullptr);
 		while (std::getline(infile, line))
 		{
 			count++;
@@ -336,7 +338,7 @@ void KVstore::WAL_read(std::string filename)
 }
 
 
-/*void KVstore::file_writer(const std::string& filename)
+void KVstore::file_writer(const std::string& filename)
 {
 	std::ofstream outfile(filename);
 	if (!outfile.is_open())
@@ -354,9 +356,8 @@ void KVstore::WAL_read(std::string filename)
 		}
 		cur = cur->next_one;
 	}
-	WAL_read("WAL.log.txt");
 	outfile.close();
-}*/
+}
 
 
 void KVstore::reset_list(std::string new_filename)
@@ -486,4 +487,8 @@ void KVstore::reset_list(std::string new_filename)
 bool KVstore::need_rebuild() const
 {
     return change_sum > static_cast<int>(group_size) * static_cast<int>(group_size) * 3;
+}
+void KVstore::clear_change()
+{
+    change_sum = 0;
 }

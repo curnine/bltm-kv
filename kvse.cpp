@@ -218,6 +218,11 @@ void KVstore::file_reader(const std::string& filename)
 	std::vector<LIST_kv*> nodes;
 	std::vector<std::string> valuess;
 	*/
+	if (line.empty())
+	{
+		infile.close();
+		return;
+	}
 	sum = std::stoull(line);
 	count = 0;
 	change_sum = 0;
@@ -329,7 +334,12 @@ void KVstore::WAL_read(std::string filename)
 	std::string line;
 	while (std::getline(infile, line))
 	{
-		line.compare(0, 3, "put") == 0 ? Put(line.substr(4, line.find('=') - 4), line.substr(line.find('=') + 1)) : Del(line.substr(4));
+		if (line.empty()) continue;
+		size_t eq = line.find('=');
+		if (line.compare(0, 3, "put") == 0 && eq != std::string::npos && eq > 4)
+			Put(line.substr(4, eq - 4), line.substr(eq + 1));
+		else if (line.compare(0, 3, "del") == 0 && line.size() > 4)
+			Del(line.substr(4));
 	}
 	infile.close();
 	std::ofstream ofs(filename);  // ´ò¿ª¼´Çå¿Õ

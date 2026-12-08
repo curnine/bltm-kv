@@ -41,6 +41,10 @@ int main()
 			outfile.open("WAL.log.txt", std::ios::trunc);
 			outfile.close();
 			outfile.open("WAL.log.txt", std::ios::app);
+			outfile2.close();
+			outfile2.open("WAL.log1.txt", std::ios::trunc);
+			outfile2.close();
+			outfile2.open("WAL.log1.txt", std::ios::app);
 			waitpid(pid, NULL, 0);
 			*n = 0;
 			pid = -1;
@@ -93,7 +97,7 @@ int main()
 		{
 			if (pid > 0) { waitpid(pid, NULL, 0); pid = -1; }
 			remove("temp.txt");
-			link("data.txt", "temp.txt");
+			if (link("data.txt", "temp.txt") != 0) { /* 第一次启动没有 data.txt，没备份可做 */ }
 			if(kvs.file_writer("data.txt.temp"))
 			{
 				rename("data.txt.temp", "data.txt");

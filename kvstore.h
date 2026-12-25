@@ -17,9 +17,13 @@ typedef struct LIST_KV
 	std::string key;
 	std::string value; 
 	LIST_member ing;
-	struct LIST_KV *next_one=NULL;
-	struct LIST_KV *next_list=NULL;
-	struct LIST_KV* grouper = NULL;
+	/*
+	std::vector<struct LIST_KV*> pbehind;					//0为next_one，1为next_list
+	std::vector<struct LIST_KV*> pfront;                   //0为last_one，1为grouper
+	*/
+	struct LIST_KV *phbehind[2];						//0为next_one，1为next_list
+	struct LIST_KV* phfront[3];							//0为last_one，1为grouper,2为last_list
+	int grouper_change_sum = 0;
 }LIST_kv;
 
 	
@@ -39,10 +43,13 @@ class KVstore{
 			void WAL_read(std::string filename);
 	private:
 			LIST_kv* search(LIST_kv* cur, std::string key, enum WAY way);
+			int jumpsize_turndown(std::string key, LIST_kv** p, LIST_kv** pt, bool flag, LIST_kv** cur);
 			int jump(std::string key, LIST_kv** cur);
-			LIST_kv* head = nullptr;          
+			LIST_kv* head = nullptr;
+			LIST_kv* tail = nullptr;
 			size_t count = 0;
 			int change_sum = 0;
+			int max_change_sum = 0;
 			uint16_t group_size = 1;
 };
 

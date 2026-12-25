@@ -43,3 +43,6 @@ _r*.sh
 .idea/
 *.swp
 *~
+
+# ---- Visual Studio ----
+.vs/
